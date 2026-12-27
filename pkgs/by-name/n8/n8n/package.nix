@@ -22,6 +22,7 @@ let
       websockets
     ]
   );
+  pnpm = pnpm_12;
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "n8n";
@@ -36,14 +37,14 @@ stdenv.mkDerivation (finalAttrs: {
 
   pnpmDeps = fetchPnpmDeps {
     inherit (finalAttrs) pname version src;
-    pnpm = pnpm_12;
+    inherit pnpm;
     fetcherVersion = 5;
     hash = "sha256-gGRgGwYWcrKzbmXaXxbnr0O6U4+hSBDfstDqOHa5EgQ=";
   };
 
   nativeBuildInputs = [
     pnpmConfigHook
-    pnpm_12
+    pnpm
     python3 # required to build sqlite3 bindings
     node-gyp # required to build sqlite3 bindings
     makeWrapper

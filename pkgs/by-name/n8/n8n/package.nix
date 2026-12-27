@@ -103,11 +103,12 @@ stdenv.mkDerivation (finalAttrs: {
     jq -S . package.json > package.json.sorted
     mv package.json.sorted package.json
 
+    popd
+
     # deploy copies sqlite3 from the store, without the bindings built above
-    pushd node_modules/.pnpm/sqlite3@*/node_modules/sqlite3
-    npm_config_sqlite=${lib.getDev sqlite} node-gyp rebuild
-    popd
-    popd
+    mkdir -p $out/lib/n8n/node_modules/sqlite3/build/Release
+    cp packages/cli/node_modules/sqlite3/build/Release/node_sqlite3.node \
+      $out/lib/n8n/node_modules/sqlite3/build/Release/
 
     mkdir -p $out/bin
     # node must be on PATH: in internal runner mode the CLI spawns the

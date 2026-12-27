@@ -3,6 +3,7 @@
   lib,
   nixosTests,
   fetchFromGitHub,
+  fetchpatch,
   nodejs,
   pnpm_12,
   fetchPnpmDeps,
@@ -22,7 +23,21 @@ let
       websockets
     ]
   );
-  pnpm = pnpm_12;
+  pnpm =
+    if stdenv.hostPlatform.isDarwin then
+      # TODO: remove once pnpm_12 includes https://github.com/pnpm/pnpm/pull/17757
+      pnpm_12.overrideAttrs (old: {
+        patches = old.patches ++ [
+          (fetchpatch {
+            name = "fix-bin-shims-in-darwin-sandbox.patch";
+            url = "https://github.com/pnpm/pnpm/commit/eb9efbdf93e284df2783efc8249f4fffe6c68664.patch?full_index=1";
+            includes = [ "pnpm/crates/cmd-shim/src/shim/sh.rs" ];
+            hash = "sha256-chQNGtWALr9A/UKdScoJD5REgb95/2Bs5x1FgkdQtP8=";
+          })
+        ];
+      })
+    else
+      pnpm_12;
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "n8n";
